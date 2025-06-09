@@ -96,7 +96,31 @@ Object.assign(global.Scratch, ScratchCommon, {
  */
 const extensionWorker = new ExtensionWorker();
 global.Scratch.extensions = {
+    worker: true, // TW: To match the other stuff like unsandboxed.
     register: extensionWorker.register.bind(extensionWorker)
+};
+
+// TW: Allow for some specific VM APIs that are considered safe,
+//     to be used by extensions in this context.
+global.Scratch.extensions.refresh = id => {
+    if (!global.parent) return;
+    global.parent.postMessage(JSON.stringify({
+        TW_extensionAPI: true,
+        TW_command: {
+            type: 'refreshBlocks',
+            args: [id]
+        }
+    }), '*');
+};
+global.Scratch.extensions.loadBuiltIn = id => {
+    if (!global.parent) return;
+    global.parent.postMessage(JSON.stringify({
+        TW_extensionAPI: true,
+        TW_command: {
+            type: 'loadExtensionIdSync',
+            args: [id]
+        }
+    }), '*');
 };
 
 global.ScratchExtensions = createScratchX(global.Scratch);

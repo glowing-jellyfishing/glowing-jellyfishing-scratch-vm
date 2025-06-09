@@ -152,7 +152,21 @@ const setupUnsandboxedExtensionAPI = vm => new Promise(resolve => {
         link.remove();
     };
 
+    // Mappings to extensionManager functions for parity with worker and sandboxed extensions.
+    Scratch.extensions.refresh = id => vm.extensionManager.refreshBlocks(id);
+    Scratch.extensions.loadBuiltIn = id => vm.extensionManager.loadExtensionIdSync(id);
+
     Scratch.translate = createTranslate(vm);
+
+    // Make the tools export lazy to save resources when none of the extra tools are used.
+    Object.defineProperty(Scratch, 'tools', {
+        get () {
+            return require('../extension-support/tools');
+        },
+        set () {
+            throw new Error('Not writable, nice try.');
+        }
+    });
 
     global.Scratch = Scratch;
     global.ScratchExtensions = createScratchX(Scratch);
