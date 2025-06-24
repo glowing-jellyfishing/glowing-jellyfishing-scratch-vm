@@ -1470,6 +1470,9 @@ class Runtime extends EventEmitter {
             if (!blockInfo.disableMonitor && context.inputList.length === 0) {
                 blockJSON.checkboxInFlyout = true;
             }
+            if (blockInfo.shadow_argument_reporter) {
+                blockJSON.extensions.push('shadow_argument_reporter');
+            }
         } else if (
             blockInfo.branchIconURI || (
                 blockInfo.blockType === BlockType.LOOP &&
